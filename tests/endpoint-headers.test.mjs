@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { endpointHeaders, buildTokenLimit } from '../lib/endpoint-headers.mjs';
+import { endpointHeaders, buildTokenLimit, buildAuthHeader } from '../lib/endpoint-headers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SESSION = '3b241101-e2bb-4255-8caf-4136c566a962';
@@ -86,3 +86,40 @@ for (const file of ['openai-eval.mjs', 'openai-tailor.mjs']) {
     assert.doesNotMatch(src, /function buildTokenLimit/);
   });
 }
+
+test('openai-eval.mjs imports buildAuthHeader for FreeLLMAPI auth', () => {
+  const src = readFileSync(join(ROOT, 'openai-eval.mjs'), 'utf-8');
+  assert.match(src, /import \{[^}]*\bbuildAuthHeader\b[^}]*\} from '\.\/lib\/endpoint-headers\.mjs'/);
+});
+
+test('buildAuthHeader returns raw key for localhost', () => {
+  const key = 'test-freellmapi-key-REPLACE-ME';
+  const header = buildAuthHeader('localhost', key);
+  assert.equal(header, key);
+  assert.equal(header.startsWith('Bearer'), false);
+});
+
+test('buildAuthHeader returns raw key for 127.0.0.1', () => {
+  const key = 'test-freellmapi-key-REPLACE-ME';
+  const header = buildAuthHeader('127.0.0.1', key);
+  assert.equal(header, key);
+  assert.equal(header.startsWith('Bearer'), false);
+});
+
+test('buildAuthHeader returns Bearer prefixed key for openrouter.ai', () => {
+  const key = 'test-sk-or-v1-key-REPLACE-ME';
+  const header = buildAuthHeader('openrouter.ai', key);
+  assert.equal(header, `Bearer ${key}`);
+});
+
+test('buildAuthHeader returns Bearer prefixed key for api.openai.com', () => {
+  const key = 'sk-test';
+  const header = buildAuthHeader('api.openai.com', key);
+  assert.equal(header, `Bearer ${key}`);
+});
+
+test('buildAuthHeader returns null when no key provided', () => {
+  assert.equal(buildAuthHeader('localhost', ''), null);
+  assert.equal(buildAuthHeader('localhost', null), null);
+  assert.equal(buildAuthHeader('localhost', undefined), null);
+});

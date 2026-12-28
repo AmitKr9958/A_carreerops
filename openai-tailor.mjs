@@ -379,7 +379,8 @@ console.log(`\n🔒  Privacy: your cv.md + JD will be sent to ${endpointHost}.`)
 console.log(`🤖  Calling ${modelName} via ${endpointHost} (output cap ${maxTokens} tokens)... this may take a minute.\n`);
 
 const headers = { 'Content-Type': 'application/json' };
-if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+const authHeader = buildAuthHeader(endpointHost, apiKey);
+if (authHeader !== null) headers['Authorization'] = authHeader;
 // OpenCode Go answers HTTP 400 MissingSessionID to a request with no session
 // id, and its docs ask for an own user agent: the same headers openai-eval.mjs
 // sends (#5825), for opencode.ai only. One tailoring run is one conversation.

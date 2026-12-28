@@ -451,7 +451,8 @@ let careerOpsVersion;
 try { careerOpsVersion = readFileSync(join(ROOT, 'VERSION'), 'utf-8').trim().split(/\s+/)[0] || undefined; } catch { /* default User-Agent version */ }
 
 const headers = { 'Content-Type': 'application/json' };
-if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+const authHeader = buildAuthHeader(endpointHost, apiKey);
+if (authHeader !== null) headers['Authorization'] = authHeader;
 // OpenCode Go asks for a session id and an own user agent (observed: HTTP 400 MissingSessionID without it):
 // https://opencode.ai/v2/docs/console/go/#where-can-i-use-it
 Object.assign(headers, endpointHeaders(endpointHost, SESSION_ID, careerOpsVersion));
