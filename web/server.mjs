@@ -118,8 +118,14 @@ if (existsSync(painterScript)) {
 const result = spawnSync(process.execPath, [nextEntry, ...plan.argv], {
   cwd: webDir,
   env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
-  stdio: "inherit",
+  stdio: "pipe",
+  // On Windows, stdio: "pipe" is needed with windowsHide: true to prevent
+  // the child from creating its own console window. stdio: "inherit"
+  // causes next-server to spawn a visible console despite windowsHide.
+  windowsHide: true,
 });
+if (result.stdout) process.stdout.write(result.stdout.toString());
+if (result.stderr) process.stderr.write(result.stderr.toString());
 
 if (result.error) {
   console.error(`Could not start next: ${result.error.message}`);
