@@ -7,8 +7,8 @@ import {
 } from "@/lib/scheduled-jobs";
 
 function apiError(error: unknown, fallback: string) {
-  if (error instanceof ScheduledJobValidationError || (error instanceof SyntaxError)) return { status: 400, body: { error: error.message || fallback } };
-  if (error instanceof Error && /lock timeout/i.test(error.message)) return { status: 409, body: { error: "Scheduled jobs are busy; try again." } };
+  if (error instanceof ScheduledJobValidationError || error instanceof SyntaxError) return { status: 400, body: { error: error.message || fallback } };
+  if (error instanceof Error && (/lock timeout/i.test(error.message) || /stale.*lock/i.test(error.message))) return { status: 409, body: { error: "Scheduled jobs are busy; try again." } };
   return { status: 500, body: { error: fallback } };
 }
 

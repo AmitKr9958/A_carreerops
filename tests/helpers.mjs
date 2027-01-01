@@ -550,11 +550,11 @@ const SCOOP_ROOTS = [
 ].filter(Boolean);
 
 const WINDOWS_BASH_CANDIDATES = [
-  'C:\\Program Files\\Git\\bin\\bash.exe',
   'C:\\Program Files\\Git\\usr\\bin\\bash.exe',
+  'C:\\Program Files\\Git\\bin\\bash.exe',
   ...SCOOP_ROOTS.flatMap((root) => [
-    join(root, 'apps', 'git', 'current', 'bin', 'bash.exe'),
     join(root, 'apps', 'git', 'current', 'usr', 'bin', 'bash.exe'),
+    join(root, 'apps', 'git', 'current', 'bin', 'bash.exe'),
   ]),
 ];
 

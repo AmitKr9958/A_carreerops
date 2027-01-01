@@ -41,9 +41,11 @@ $ErrorActionPreference = 'Stop'
 $url = "http://${Host}:${Port}/"
 
 function Find-Procs([string]$pattern) {
-    Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { ($_.Properties['CommandLine'].Value) -like "*$pattern*" } |
-        ForEach-Object { $_.ProcessId } -Unique
+    $procs = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { ($_.Properties['CommandLine'].Value) -like "*$pattern*" }
+    $procIds = @()
+    foreach ($p in $procs) { $procIds += $p.ProcessId }
+    $procIds | Sort-Object -Unique
 }
 
 $uiPids = Find-Procs 'scripts/ui-server.mjs'

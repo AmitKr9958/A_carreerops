@@ -36,45 +36,45 @@ $startScript = Join-Path $scriptDir 'Start-CareerOps.ps1'
 $statusScript = Join-Path $scriptDir 'Status-CareerOps.ps1'
 $uninstallScript = Join-Path $scriptDir 'uninstall-scheduler.ps1'
 
-Write-Host "career-ops recovery sequence starting..." `n
+Write-Host "career-ops recovery sequence starting..."
 
 # Step 1: Check current dashboard status
-Write-Host "Step 1: Checking current dashboard status..." `n
+Write-Host "Step 1: Checking current dashboard status..."
 & $statusScript -Port $Port -Host $Host | Out-Null
 
 # Step 2: Attempt dashboard restart if not running
-Write-Host "Step 2: Attempting dashboard restart if needed..." `n
-$check = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { ($_.Properties['CommandLine'].Value) -like "*scripts/ui-server.mjs*" } |
-    Select-Object -ExpandProperty ProcessId -Unique)
+Write-Host "Step 2: Attempting dashboard restart if needed..."
+$allProcs = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { ($_.Properties['CommandLine'].Value) -like "*scripts/ui-server.mjs*" }
+$check = $allProcs | ForEach-Object ProcessId | Sort-Object -Unique
 
 if ($check.Count -eq 0) {
-    Write-Host "  Dashboard not running — launching Start-CareerOps.ps1..." `n
+    Write-Host "  Dashboard not running — launching Start-CareerOps.ps1..."
     & $startScript -Port $Port -Host $Host 2>&1 | Out-Null
     Start-Sleep -Seconds 5
 } else {
-    Write-Host "  Dashboard already running (PID $($check -join ', '))..." `n
+    Write-Host "  Dashboard already running (PID $($check -join ', '))..."
 }
 
 # Step 3: Verify HTTP availability
-Write-Host "Step 3: Verifying HTTP availability..." `n
+Write-Host "Step 3: Verifying HTTP availability..."
 $httpReady = $false
 try {
     $resp = Invoke-WebRequest -Uri $url -Method Get -TimeoutSec 5 -ErrorAction Stop
     $httpReady = $true
-    Write-Host "  HTTP ($url): answering (HTTP $($resp.StatusCode)) — dashboard is healthy." `n
+    Write-Host "  HTTP ($url): answering (HTTP $($resp.StatusCode)) — dashboard is healthy."
 } catch {
-    Write-Warning "  HTTP ($url): not answering — dashboard may need further restart." `n
+    Write-Warning "  HTTP ($url): not answering — dashboard may need further restart."
 }
 
 # Step 4: Summary
-Write-Host "Step 4: Recovery summary:`n`n
+Write-Host "Step 4: Recovery summary:"
 if ($httpReady) {
-    Write-Host "  Recovery SUCCESSFUL: Dashboard is running and responding on $url" `n
+    Write-Host "  Recovery SUCCESSFUL: Dashboard is running and responding on $url"
     exit 0
 }
 else {
-    Write-Warning "  Recovery PARTIAL: Dashboard process may be running but not responding." `n
-    Write-Host "  Consider running: .\scripts\Start-CareerOps.ps1 -Port $Port" `n
+    Write-Warning "  Recovery PARTIAL: Dashboard process may be running but not responding."
+    Write-Host "  Consider running: .\scripts\Start-CareerOps.ps1 -Port $Port"
     exit 1
 }

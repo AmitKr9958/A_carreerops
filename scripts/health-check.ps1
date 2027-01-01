@@ -35,13 +35,13 @@ $ErrorActionPreference = 'Stop'
 $url = "http://${Host}:${Port}/"
 
 # Check dashboard process using correct PowerShell 5.1 CIM syntax
-$uiProcs = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { ($_.Properties['CommandLine'].Value) -like "*scripts/ui-server.mjs*" } |
-    Select-Object -ExpandProperty ProcessId -Unique
+$uiAllProcs = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { ($_.Properties['CommandLine'].Value) -like "*scripts/ui-server.mjs*" }
+$uiProcs = $uiAllProcs | ForEach-Object ProcessId | Sort-Object -Unique
 
-$pdfProcs = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { ($_.Properties['CommandLine'].Value) -like "*generate-pdf.mjs --pdf-server*" } |
-    Select-Object -ExpandProperty ProcessId -Unique
+$pdfAllProcs = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { ($_.Properties['CommandLine'].Value) -like "*generate-pdf.mjs --pdf-server*" }
+$pdfProcs = $pdfAllProcs | ForEach-Object ProcessId | Sort-Object -Unique
 
 $dashboardRunning = $uiProcs.Count -gt 0
 $pdfRunning = $pdfProcs.Count -gt 0

@@ -44,9 +44,9 @@ $patterns = @(
 $stopped = $false
 
 foreach ($pattern in $patterns) {
-    $procs = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { ($_.Properties['CommandLine'].Value) -like "*$pattern*" } |
-        ForEach-Object { $_.ProcessId } -Unique
+    $allProcs = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { ($_.Properties['CommandLine'].Value) -like "*$pattern*" }
+    $procs = $allProcs | ForEach-Object ProcessId | Sort-Object -Unique
 
     foreach ($procId in $procs) {
         try {

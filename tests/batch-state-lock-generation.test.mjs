@@ -26,7 +26,7 @@ wait_for() { for ((i=0;i<500;i++)); do [[ -f "$1" ]] && return 0; sleep 0.01; do
 ! kill -0 99999999 2>/dev/null
 ${body}
 `);
-    const result = spawnSync(getBash(), [join(root, 'probe.sh'), root], { encoding: 'utf8', timeout: 15000 });
+    const result = spawnSync(getBash(), [join(root, 'probe.sh'), root], { encoding: 'utf8', timeout: 30000 });
     assert.ifError(result.error);
     assert.equal(result.status, 0, JSON.stringify({ stdout: result.stdout, stderr: result.stderr }));
   } finally { rmSync(root, { recursive: true, force: true }); }

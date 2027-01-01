@@ -97,7 +97,15 @@ $settings = New-ScheduledTaskSettingsSet `
     -MultipleInstancesPolicy Queue
 
 # Check for admin privileges before Task Scheduler registration.
-if (-not ([bool](Get-CimInstance -ClassName Win32_Process -Filter "Name='explorer.exe'" | ForEach-Object { $_.Properties['CommandLine'].Value }))) {
+$cimResults = Get-CimInstance -ClassName Win32_Process -Filter "Name='explorer.exe'" -ErrorAction SilentlyContinue
+$adminCheck = $false
+foreach ($proc in $cimResults) {
+    if ($proc.Properties['CommandLine'].Value) {
+        $adminCheck = $true
+        break
+    }
+}
+if (-not $adminCheck) {
     Write-Warning "Not running with administrative privileges. Task Scheduler registration may fail."
     Write-Warning "Right-click PowerShell and select 'Run as administrator', or adjust UAC settings."
 }

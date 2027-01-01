@@ -14553,7 +14553,7 @@ try {
   ].join('\n') + '\n');
   writeFileSync(join(fakeBin, 'claude'), [
     '#!/usr/bin/env bash',
-    'echo "You\\x27ve hit your session limit · resets 12:30pm (Asia/Taipei)"',
+    'echo "You\'ve hit your session limit · resets 12:30pm (Asia/Taipei)"',
     'exit 1',
   ].join('\n') + '\n');
   // The runner now prefetches JDs with curl. Keep this offline fixture
